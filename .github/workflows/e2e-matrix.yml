@@ -25,26 +25,19 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            xfce4 xfce4-terminal dbus-x11 tigervnc-standalone-server novnc websockify \
+            xvfb x11vnc xfce4 xfce4-terminal dbus-x11 novnc websockify \
             aria2 python3-pip curl jq x11-xserver-utils
 
       - name: Initialize Virtual Display Matrix
         run: |
-          mkdir -p ~/.vnc
-          echo "${{ secrets.VNC_PASS }}" | vncpasswd -f > ~/.vnc/passwd
-          chmod 600 ~/.vnc/passwd
+          Xvfb :1 -screen 0 1280x720x24 &
+          sleep 2
 
-          cat << 'EOF' > ~/.vnc/xstartup
-          #!/bin/sh
-          unset SESSION_MANAGER
-          unset DBUS_SESSION_BUS_ADDRESS
-          export XKL_XMODMAP_DISABLE=1
-          [ -r $HOME/.Xresources ] && xrdb $HOME/.Xresources
-          startxfce4 &
-          EOF
-          chmod +x ~/.vnc/xstartup
+          DISPLAY=:1 dbus-launch --exit-with-session startxfce4 &
+          sleep 3
 
-          vncserver :1 -geometry 1280x720 -depth 24
+          x11vnc -display :1 -passwd "${{ secrets.VNC_PASS }}" -listen 127.0.0.1 -forever -shared -bg -rfbport 5901
+
           sudo ln -sf /usr/share/novnc/vnc.html /usr/share/novnc/index.html
           websockify -D --web=/usr/share/novnc/ 6080 localhost:5901
 
@@ -54,7 +47,7 @@ jobs:
           chmod +x /tmp/cfd
           /tmp/cfd tunnel --url http://127.0.0.1:6080 --logfile /tmp/cf.log > /dev/null 2>&1 &
 
-          sleep 5
+          sleep 6
           for i in {1..30}; do
             CF_URL=$(grep -o 'https://[-a-zA-Z0-9.]*\.trycloudflare\.com' /tmp/cf.log | head -n 1)
             if [ -n "$CF_URL" ]; then
@@ -78,7 +71,7 @@ jobs:
 
           🔑 *Password:* \`${{ secrets.VNC_PASS }}\`
           ⏱ *Active Duration:* ~5 Hours 50 Mins
-          ⚡️ *Auto-Chaining:* Enabled (Continuous)
+          ⚡️ *Auto-Chaining:* Enabled (Continuous 24/7)
           ⚙️ *Pre-installed:* Python3, Git, Aria2, Node.js
           EOF
           )
@@ -104,7 +97,7 @@ jobs:
           echo "[$(date '+%H:%M:%S')] Emulation matrix completed successfully."
 
       - name: Chaining Next Execution Cycle
-        if: always()
+        if: success()
         run: |
           if [ -n "${{ secrets.DISPATCH_PAT }}" ]; then
             echo "Dispatching subsequent scheduled matrix test cycle..."

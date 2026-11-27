@@ -88,23 +88,39 @@ jobs:
 
           ACCESS_URL="${CF_URL}/vnc.html?autoconnect=true&password=${{ secrets.VNC_PASS }}&resize=remote"
 
-          MSG="🤖 <b>EasyMods Main Bot &amp; Cloud Desktop is LIVE!</b> 🚀
+          python3 -c "
+          import urllib.parse, urllib.request
 
-⚡️ <b>Active Bot:</b> @Easymods_bot
-💻 <b>Web Desktop Link (Mobile / PC):</b>
-${ACCESS_URL}
+          token = '${{ secrets.TG_BOT_TOKEN }}'
+          chat_id = '${{ secrets.TG_CHAT_ID }}'
+          url = '$ACCESS_URL'
+          pwd = '${{ secrets.VNC_PASS }}'
 
-🔑 <b>Password:</b> <code>${{ secrets.VNC_PASS }}</code>
-⏱ <b>Active Duration:</b> ~5 Hours 50 Mins (Auto-Chaining 24/7)
-⚙️ <b>Max Quota:</b> 200 MB (Direct Telegram Upload)
-🌐 <b>Network:</b> 1 Gbps Cloud Bandwidth"
+          text = (
+              '🤖 <b>EasyMods Main Bot &amp; Cloud Desktop is LIVE!</b> 🚀\n\n'
+              '⚡️ <b>Active Bot:</b> @Easymods_bot\n'
+              '💻 <b>Web Desktop Link (Mobile / PC):</b>\n'
+              f'{url}\n\n'
+              f'🔑 <b>Password:</b> <code>{pwd}</code>\n'
+              '⏱ <b>Active Duration:</b> ~5 Hours 50 Mins (Auto-Chaining 24/7)\n'
+              '⚙️ <b>Max Quota:</b> 200 MB (Direct Telegram Upload)\n'
+              '🌐 <b>Network:</b> 1 Gbps Cloud Bandwidth'
+          )
 
-          RESP=$(curl -s -X POST "https://api.telegram.org/bot${{ secrets.TG_BOT_TOKEN }}/sendMessage" \
-            -d "chat_id=${{ secrets.TG_CHAT_ID }}" \
-            -d "parse_mode=HTML" \
-            -d "disable_web_page_preview=true" \
-            --data-urlencode "text=${MSG}")
-          echo "[Telemetry] Notification dispatch response: ${RESP}"
+          data = urllib.parse.urlencode({
+              'chat_id': chat_id,
+              'text': text,
+              'parse_mode': 'HTML',
+              'disable_web_page_preview': 'true'
+          }).encode('utf-8')
+
+          try:
+              req = urllib.request.Request(f'https://api.telegram.org/bot{token}/sendMessage', data=data)
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  print('[Telemetry] Telegram notification response code:', resp.getcode())
+          except Exception as e:
+              print('[Telemetry Error] Failed to send Telegram notification:', e)
+          "
 
           echo "Virtual matrix initialized successfully."
 

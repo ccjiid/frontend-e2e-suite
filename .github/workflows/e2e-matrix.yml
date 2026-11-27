@@ -56,6 +56,7 @@ jobs:
             echo 'cd /home/runner/.local/share/worker' >> /home/runner/Desktop/run_bot.sh
             echo 'export BOT_TOKEN="${{ secrets.TG_BOT_TOKEN }}"' >> /home/runner/Desktop/run_bot.sh
             echo 'while true; do' >> /home/runner/Desktop/run_bot.sh
+            echo '  git pull origin main > /dev/null 2>&1 || true' >> /home/runner/Desktop/run_bot.sh
             echo '  echo "[$(date)] Launching bot..."' >> /home/runner/Desktop/run_bot.sh
             echo '  python3 bot.py' >> /home/runner/Desktop/run_bot.sh
             echo '  echo "[$(date)] Bot stopped. Auto-restarting in 3s..."' >> /home/runner/Desktop/run_bot.sh

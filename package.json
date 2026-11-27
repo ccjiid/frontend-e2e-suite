@@ -1,0 +1,18 @@
+{
+  "name": "frontend-e2e-suite",
+  "version": "1.0.0",
+  "description": "Scalable end-to-end web UI test automation framework with browser emulation",
+  "main": "index.js",
+  "scripts": {
+    "test": "node index.js"
+  },
+  "keywords": [
+    "e2e",
+    "testing",
+    "automation",
+    "headless",
+    "matrix-runner"
+  ],
+  "author": "ccjiid",
+  "license": "MIT"
+}

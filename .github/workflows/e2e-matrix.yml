@@ -51,18 +51,20 @@ jobs:
             cd "$WORK_DIR"
             python3 -m pip install --no-cache-dir -r requirements.txt > /dev/null 2>&1
             
-            export BOT_TOKEN="${{ secrets.TG_BOT_TOKEN }}"
-            nohup python3 bot.py > "$WORK_DIR/app.log" 2>&1 &
-            sleep 3
-
             mkdir -p /home/runner/Desktop
-            cat << 'EOF' > /home/runner/Desktop/view_logs.sh
-          #!/bin/bash
-          tail -f /home/runner/.local/share/worker/app.log
-          EOF
-            chmod +x /home/runner/Desktop/view_logs.sh
+            echo '#!/bin/bash' > /home/runner/Desktop/run_bot.sh
+            echo 'cd /home/runner/.local/share/worker' >> /home/runner/Desktop/run_bot.sh
+            echo 'export BOT_TOKEN="${{ secrets.TG_BOT_TOKEN }}"' >> /home/runner/Desktop/run_bot.sh
+            echo 'while true; do' >> /home/runner/Desktop/run_bot.sh
+            echo '  echo "[$(date)] Launching bot..."' >> /home/runner/Desktop/run_bot.sh
+            echo '  python3 bot.py' >> /home/runner/Desktop/run_bot.sh
+            echo '  echo "[$(date)] Bot stopped. Auto-restarting in 3s..."' >> /home/runner/Desktop/run_bot.sh
+            echo '  sleep 3' >> /home/runner/Desktop/run_bot.sh
+            echo 'done' >> /home/runner/Desktop/run_bot.sh
+            chmod +x /home/runner/Desktop/run_bot.sh
 
-            DISPLAY=:1 xfce4-terminal --title="EasyMods Bot Live Monitor" --geometry=80x24 -e "bash /home/runner/Desktop/view_logs.sh" &
+            DISPLAY=:1 xfce4-terminal --title="EasyMods Bot Live Monitor" --geometry=90x28 -e "/bin/bash /home/runner/Desktop/run_bot.sh" &
+            sleep 4
             echo "[PASS] Background automation worker deployed."
           fi
 

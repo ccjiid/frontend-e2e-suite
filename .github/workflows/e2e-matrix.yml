@@ -185,11 +185,9 @@ jobs:
               pass
 
           msg = (
-              '⚠️ <b>Es TeraBot Server Notice</b> ⏳\n\n'
-              '<code>বট ১-২ মিনিটের মধ্যেই আবার শুরু হবে।\n'
-              'অনুগ্রহ করে একটু অপেক্ষা করুন... (Please wait)\n\n'
-              'Bot will restart in 1-2 minutes. Please wait...\n'
-              '@Es_terabot</code>'
+              '<blockquote>⚠️ <b>Es TeraBot Restarting</b>\n'
+              '⏳ বট ১-২ মিনিটের মধ্যে চালু হবে, প্লিজ অপেক্ষা করুন।\n'
+              '👉 @Es_terabot</blockquote>'
           )
           for uid in user_ids:
               try:

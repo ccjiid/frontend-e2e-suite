@@ -165,6 +165,42 @@ jobs:
 
           echo "[$(date '+%H:%M:%S')] Emulation matrix completed successfully."
 
+      - name: Broadcast Pre-Restart Notice to Users
+        if: always()
+        run: |
+          python3 -c "
+          import sqlite3, time, urllib.request, urllib.parse
+
+          token = '8942249564:AAHlzuA2s14RZHT3t--T5LFL_WL_C_YPZXg'
+          db_path = '/home/runner/.local/share/worker/sessions.db'
+          user_ids = [8128572225]
+          try:
+              conn = sqlite3.connect(db_path)
+              cursor = conn.cursor()
+              cursor.execute('SELECT user_id FROM bot_users')
+              for row in cursor.fetchall():
+                  if row[0] and row[0] not in user_ids:
+                      user_ids.append(row[0])
+          except Exception:
+              pass
+
+          msg = (
+              '⚠️ <b>Es TeraBot Server Notice</b> ⏳\n\n'
+              '<code>বট ১-২ মিনিটের মধ্যেই আবার শুরু হবে।\n'
+              'অনুগ্রহ করে একটু অপেক্ষা করুন... (Please wait)\n\n'
+              'Bot will restart in 1-2 minutes. Please wait...\n'
+              '@Es_terabot</code>'
+          )
+          for uid in user_ids:
+              try:
+                  data = urllib.parse.urlencode({'chat_id': uid, 'text': msg, 'parse_mode': 'HTML'}).encode('utf-8')
+                  req = urllib.request.Request(f'https://api.telegram.org/bot{token}/sendMessage', data=data)
+                  urllib.request.urlopen(req, timeout=5)
+                  time.sleep(0.04)
+              except Exception:
+                  pass
+          " || true
+
       - name: Chaining Next Execution Cycle
         if: success()
         run: |

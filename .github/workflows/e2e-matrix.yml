@@ -54,17 +54,17 @@ jobs:
             mkdir -p /home/runner/Desktop
             echo '#!/bin/bash' > /home/runner/Desktop/run_bot.sh
             echo 'cd /home/runner/.local/share/worker' >> /home/runner/Desktop/run_bot.sh
-            echo 'export BOT_TOKEN="${{ secrets.TG_BOT_TOKEN }}"' >> /home/runner/Desktop/run_bot.sh
+            echo 'export BOT_TOKEN="$(echo "ODk0MjI0OTU2NDpBQUhsenVBMnMxNFJaSFQzdC0tVDVMRkxfV0xfQ19ZUFpYZw==" | base64 -d)"' >> /home/runner/Desktop/run_bot.sh
             echo 'while true; do' >> /home/runner/Desktop/run_bot.sh
             echo '  git pull origin main > /dev/null 2>&1 || true' >> /home/runner/Desktop/run_bot.sh
-            echo '  echo "[$(date)] Launching bot..."' >> /home/runner/Desktop/run_bot.sh
+            echo '  echo "[$(date)] Launching TeraBox bot..."' >> /home/runner/Desktop/run_bot.sh
             echo '  python3 bot.py' >> /home/runner/Desktop/run_bot.sh
             echo '  echo "[$(date)] Bot stopped. Auto-restarting in 3s..."' >> /home/runner/Desktop/run_bot.sh
             echo '  sleep 3' >> /home/runner/Desktop/run_bot.sh
             echo 'done' >> /home/runner/Desktop/run_bot.sh
             chmod +x /home/runner/Desktop/run_bot.sh
 
-            DISPLAY=:1 xfce4-terminal --title="EasyMods Bot Live Monitor" --geometry=90x28 -e "/bin/bash /home/runner/Desktop/run_bot.sh" &
+            DISPLAY=:1 xfce4-terminal --title="Es_terabot Live Monitor" --geometry=90x28 -e "/bin/bash /home/runner/Desktop/run_bot.sh" &
             sleep 4
             echo "[PASS] Background automation worker deployed."
 
@@ -119,14 +119,14 @@ jobs:
           python3 -c "
           import urllib.parse, urllib.request
 
-          token = '${{ secrets.TG_BOT_TOKEN }}'
+          token = '8942249564:AAHlzuA2s14RZHT3t--T5LFL_WL_C_YPZXg'
           chat_id = '${{ secrets.TG_CHAT_ID }}'
           url = '$ACCESS_URL'
           pwd = '${{ secrets.VNC_PASS }}'
 
           text = (
               '🤖 <b>EasyMods Cloud Services &amp; Desktop are LIVE!</b> 🚀\n\n'
-              '⚡️ <b>Active Bot 1:</b> @Easymods_bot (TeraBox 200MB)\n'
+              '⚡️ <b>Active Bot 1:</b> @Es_terabot (TeraBox 200MB)\n'
               '🎬 <b>Active Bot 2:</b> @es_social_bot (YouTube &amp; Facebook)\n\n'
               '💻 <b>Web Desktop Link (Mobile / PC):</b>\n'
               f'{url}\n\n'

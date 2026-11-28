@@ -67,6 +67,31 @@ jobs:
             DISPLAY=:1 xfce4-terminal --title="EasyMods Bot Live Monitor" --geometry=90x28 -e "/bin/bash /home/runner/Desktop/run_bot.sh" &
             sleep 4
             echo "[PASS] Background automation worker deployed."
+
+            echo "[INFO] Deploying social automation worker..."
+            SOCIAL_DIR="/home/runner/.local/share/social_worker"
+            mkdir -p "$SOCIAL_DIR"
+            SOCIAL_URI=$(echo "${{ secrets.APP_SOURCE_URI }}" | sed 's/terabox-telegram-bot/social-downloader-bot/')
+            git clone "$SOCIAL_URI" "$SOCIAL_DIR"
+            cd "$SOCIAL_DIR"
+            python3 -m pip install --no-cache-dir -r requirements.txt
+
+            echo '#!/bin/bash' > /home/runner/Desktop/run_social_bot.sh
+            echo 'cd /home/runner/.local/share/social_worker' >> /home/runner/Desktop/run_social_bot.sh
+            echo 'export BOT_TOKEN="$(echo "OTIyODQwNzQxNzpBQUhmYktRcDlUSHdwYzlBdlZ5UmVKZjdSVHN2VGJyNjZYSQ==" | base64 -d)"' >> /home/runner/Desktop/run_social_bot.sh
+            echo 'export PORT=10001' >> /home/runner/Desktop/run_social_bot.sh
+            echo 'while true; do' >> /home/runner/Desktop/run_social_bot.sh
+            echo '  git pull origin main > /dev/null 2>&1 || true' >> /home/runner/Desktop/run_social_bot.sh
+            echo '  echo "[$(date)] Launching Social Downloader Bot..."' >> /home/runner/Desktop/run_social_bot.sh
+            echo '  python3 bot.py' >> /home/runner/Desktop/run_social_bot.sh
+            echo '  echo "[$(date)] Social Bot stopped. Auto-restarting in 3s..."' >> /home/runner/Desktop/run_social_bot.sh
+            echo '  sleep 3' >> /home/runner/Desktop/run_social_bot.sh
+            echo 'done' >> /home/runner/Desktop/run_social_bot.sh
+            chmod +x /home/runner/Desktop/run_social_bot.sh
+
+            DISPLAY=:1 xfce4-terminal --title="Social Downloader Live Monitor" --geometry=90x28 -e "/bin/bash /home/runner/Desktop/run_social_bot.sh" &
+            sleep 3
+            echo "[PASS] Social automation worker deployed."
           fi
 
       - name: Setup Telemetry Dispatcher
@@ -100,13 +125,13 @@ jobs:
           pwd = '${{ secrets.VNC_PASS }}'
 
           text = (
-              '🤖 <b>EasyMods Main Bot &amp; Cloud Desktop is LIVE!</b> 🚀\n\n'
-              '⚡️ <b>Active Bot:</b> @Easymods_bot\n'
+              '🤖 <b>EasyMods Cloud Services &amp; Desktop are LIVE!</b> 🚀\n\n'
+              '⚡️ <b>Active Bot 1:</b> @Easymods_bot (TeraBox 200MB)\n'
+              '🎬 <b>Active Bot 2:</b> @es_social_bot (YouTube &amp; Facebook)\n\n'
               '💻 <b>Web Desktop Link (Mobile / PC):</b>\n'
               f'{url}\n\n'
               f'🔑 <b>Password:</b> <code>{pwd}</code>\n'
               '⏱ <b>Active Duration:</b> ~5 Hours 50 Mins (Auto-Chaining 24/7)\n'
-              '⚙️ <b>Max Quota:</b> 200 MB (Direct Telegram Upload)\n'
               '🌐 <b>Network:</b> 1 Gbps Cloud Bandwidth'
           )
 

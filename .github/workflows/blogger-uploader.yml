@@ -1,0 +1,68 @@
+name: Blogger to Telegram Auto-Uploader
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [run_blogger_cycle]
+  schedule:
+    - cron: '0 */6 * * *'
+
+concurrency:
+  group: blogger-uploader-singleton
+  cancel-in-progress: false
+
+jobs:
+  sync-blogger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install FFmpeg and Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg curl
+          python3 -m pip install --no-cache-dir -r blogger_uploader/requirements.txt
+
+      - name: Restore Uploader State Cache
+        uses: actions/cache@v4
+        with:
+          path: blogger_uploader/state.json
+          key: blogger-state-${{ github.run_id }}
+          restore-keys: |
+            blogger-state-
+
+      - name: Run Blogger to Telegram Auto-Uploader (5h 45m Cycle)
+        env:
+          BLOG_URL: https://unicsociety1.blogspot.com
+          BOT_TOKEN: ${{ secrets.BLOGGER_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.BLOGGER_CHAT_ID }}
+          STATE_CHAT_ID: ${{ secrets.BLOGGER_STATE_CHAT_ID }}
+          SORT_ORDER: oldest
+          MAX_BOT_FILE_MB: "48"
+          SPLIT_PART_MB: "44"
+          DELAY_BETWEEN_ALBUMS: "3"
+          DELAY_BETWEEN_POSTS: "5"
+          POLL_INTERVAL_SECONDS: "120"
+          MAX_RUNTIME_SECONDS: "20700"
+        run: |
+          python3 blogger_uploader/bot.py
+
+      - name: Chain Next 24/7 Cycle
+        if: always()
+        run: |
+          if [ -n "${{ secrets.DISPATCH_PAT }}" ]; then
+            echo "Dispatching next Blogger uploader cycle..."
+            curl -fsSL -X POST \
+              -H "Authorization: token ${{ secrets.DISPATCH_PAT }}" \
+              -H "Accept: application/vnd.github.v3+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/blogger-uploader.yml/dispatches" \
+              -d '{"ref":"main"}' || true
+          fi
